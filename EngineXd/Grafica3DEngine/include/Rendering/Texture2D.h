@@ -1,173 +1,180 @@
 /**
- * @file Texture2D.h
- * @brief Declaración de la clase Texture2D para la gestión y creación de texturas bidimensionales y cubemap en DirectX 11.
+ * @file Texture.h
+ * @brief Declara la API de Texture dentro del subsistema Core.
+ * @ingroup core
  */
-
 #pragma once
-
 #include "Engine/Prerequisitos.h"
 
 class Device;
 class DeviceContext;
 
 /**
- * @class Texture2D
- * @brief Administra la creación, carga desde archivos, vistas de recursos y renderizado de texturas 2D y mapas cúbicos.
+ * @class Texture
+ * @brief Encapsula una textura 2D en Direct3D 11, incluyendo su recurso y vista como Shader Resource.
+ *
+ * Esta clase administra texturas que pueden provenir de:
+ * - Archivos de imagen (png, jpg, etc.).
+ * - Texturas creadas en memoria (RTV, DSV, UAV).
+ * - Copias a partir de otra textura.
+ *
+ * Proporciona métodos para inicialización, actualización, uso en shaders y destrucción.
  */
-class Texture2D
-{
+class
+  Texture2D {
 public:
-  /**
-   * @brief Construye una nueva instancia por defecto de Texture2D.
-   */
   Texture2D() noexcept = default;
-
-  /**
-   * @brief Destruye la instancia y libera los recursos gráficos asociados.
-   */
   ~Texture2D() noexcept;
 
-  // Eliminación de constructores de copia y operadores de asignación
   Texture2D(const Texture2D&) = delete;
   Texture2D& operator=(const Texture2D&) = delete;
 
-  // Eliminación de constructores de movimiento y operadores de asignación por movimiento
   Texture2D(Texture2D&&) = delete;
   Texture2D& operator=(Texture2D&&) = delete;
 
   /**
-   * @brief Inicializa y carga una textura 2D desde un archivo de imagen.
+   * @brief Inicializa una textura cargada desde archivo.
    *
-   * @param device Referencia al dispositivo gráfico de DirectX 11.
-   * @param textureName Ruta o nombre del archivo de imagen a cargar.
-   * @param extencionType Tipo de extensión de la imagen.
-   * @return HRESULT S_OK si la carga fue exitosa, o un código de error en caso contrario.
+   * Crea un recurso de textura a partir de un archivo de imagen y genera su
+   * @c ShaderResourceView correspondiente para ser usado en shaders.
+   *
+   * @param device        Dispositivo con el que se creará la textura.
+   * @param textureName   Nombre o ruta del archivo de textura.
+   * @param extensionType Tipo de extensión de archivo (ej. PNG, JPG, DDS).
+   * @return @c S_OK si fue exitoso; código @c HRESULT en caso contrario.
+   *
+   * @post Si retorna @c S_OK, @c m_texture y @c m_textureFromImg != nullptr.
    */
   HRESULT
-    init(
-      Device& device,
+    init(Device& device,
       const std::string& textureName,
-      ExtensionType extencionType
-    );
+      ExtensionType extensionType);
 
   /**
-   * @brief Inicializa una textura 2D vacía con dimensiones y formatos específicos para renderizado.
+   * @brief Inicializa una textura creada desde memoria.
    *
-   * @param device Referencia al dispositivo gráfico de DirectX 11.
-   * @param width Ancho de la textura en píxeles.
-   * @param height Alto de la textura en píxeles.
-   * @param Format Formato DXGI de la textura.
-   * @param BindFlags Banderas de enlace (ej. Shader Resource, Render Target).
-   * @param sampleCount Conteo de muestras para antialiasing (por defecto 1).
-   * @param qualityLevels Niveles de calidad para el muestreo (por defecto 0).
-   * @return HRESULT S_OK si la creación fue exitosa, o un código de error en caso contrario.
+   * Crea un recurso de textura 2D vacío con un tamaño y formato especificados.
+   * Útil para render targets, depth buffers o texturas dinámicas.
+   *
+   * @param device        Dispositivo con el que se creará la textura.
+   * @param width         Ancho de la textura en píxeles.
+   * @param height        Alto de la textura en píxeles.
+   * @param Format        Formato DXGI de la textura (ej. DXGI_FORMAT_R8G8B8A8_UNORM).
+   * @param BindFlags     Banderas de enlace (ej. @c D3D11_BIND_SHADER_RESOURCE, @c D3D11_BIND_RENDER_TARGET).
+   * @param sampleCount   Número de muestras para MSAA (por defecto 1 = sin MSAA).
+   * @param qualityLevels Niveles de calidad soportados para MSAA.
+   * @return @c S_OK si fue exitoso; código @c HRESULT en caso contrario.
    */
   HRESULT
-    init(
-      Device& device,
+    init(Device& device,
       unsigned int width,
       unsigned int height,
       DXGI_FORMAT Format,
       unsigned int BindFlags,
       unsigned int sampleCount = 1,
-      unsigned int qualityLevels = 0
-    );
+      unsigned int qualityLevels = 0);
 
   /**
-   * @brief Inicializa una textura basada en otra textura de referencia existente.
+   * @brief Inicializa una textura a partir de otra existente.
    *
-   * @param device Referencia al dispositivo gráfico de DirectX 11.
-   * @param textureRef Referencia a la textura base.
-   * @param Format Formato DXGI a aplicar.
-   * @return HRESULT S_OK si la inicialización fue exitosa, o un código de error en caso contrario.
+   * Crea una nueva textura basada en la descripción de @p textureRef,
+   * con un formato diferente.
+   *
+   * @param device     Dispositivo con el que se creará la textura.
+   * @param textureRef Referencia a otra textura existente.
+   * @param format     Nuevo formato DXGI de la textura.
+   * @return @c S_OK si fue exitoso; código @c HRESULT en caso contrario.
    */
   HRESULT
-    init(
-      Device& device,
-      Texture2D& textureRef,
-      DXGI_FORMAT Format
-    );
+    init(Device& device, Texture2D& textureRef, DXGI_FORMAT format);
+
+  HRESULT
+    InitTextureFromImage(Device& device,
+      const std::string& fullPath,
+      Texture2D& texture);
 
   /**
-   * @brief Actualiza los datos de la textura por fotograma si es necesario.
-   */
-  void
-    update();
-
-  /**
-   * @brief Vincula la vista de la textura a los sombreadores.
+   * @brief Asigna la textura al pipeline de render.
    *
-   * @param deviceContext Contexto del dispositivo gráfico.
-   * @param StartSlot Ranura inicial de vinculación.
-   * @param NumViews Número de vistas a enlazar.
+   * Llama a @c PSSetShaderResources para establecer la textura como
+   * recurso de shader en la etapa de Pixel Shader.
+   *
+   * @param deviceContext Contexto donde se aplicará la textura.
+   * @param StartSlot     Slot inicial en el que se vinculará la textura.
+   * @param NumViews      Número de vistas de recurso a asignar (normalmente 1).
+   *
+   * @pre @c m_textureFromImg debe haberse creado con init().
    */
   void
-    render(
-      DeviceContext& deviceContext,
-      unsigned int StartSlot,
-      unsigned int NumViews
-    );
+    render(DeviceContext& deviceContext, unsigned int StartSlot, unsigned int NumViews);
 
   /**
-   * @brief Destruye y libera de forma segura los recursos de la textura en la GPU.
+   * @brief Libera los recursos de la textura.
+   *
+   * Libera tanto el recurso de textura (@c ID3D11Texture2D) como su
+   * @c ShaderResourceView asociado.
+   *
+   * @post @c m_texture == nullptr y @c m_textureFromImg == nullptr.
    */
   void
     destroy();
 
-  /**
-   * @brief Crea un mapa cúbico (CubeMap) a partir de seis imágenes independientes.
-   *
-   * @param device Referencia al dispositivo gráfico de DirectX 11.
-   * @param deviceContext Contexto del dispositivo gráfico.
-   * @param FacePaths Arreglo con las rutas de las 6 caras del cubo.
-   * @param generateMipMaps Indica si se deben generar MipMaps automáticamente.
-   * @return HRESULT S_OK si el CubeMap se creó con éxito, o un código de error.
-   */
   HRESULT
-    CreateCubeMap(
-      Device& device,
+    CreateCubemap(Device& device,
       DeviceContext& deviceContext,
-      const std::array<std::string, 6>& FacePaths,
-      bool generateMipMaps
-    );
+      const std::array<std::string, 6>& facePaths,
+      bool generateMips /*= false*/);
 
-  /**
-   * @brief Crea una vista de recurso de sombreador (SRV) para una cara específica de un CubeMap.
-   *
-   * @param device Puntero al dispositivo de DirectX 11.
-   * @param cubeMapTexture Puntero a la textura principal del CubeMap.
-   * @param format Formato DXGI de la textura.
-   * @param faceIndex Índice de la cara del cubo a procesar.
-   * @param mipLevel Nivel de MipMap (por defecto 1).
-   * @return ID3D11ShaderResourceView* Puntero a la vista de recurso de sombreador creada.
-   */
   ID3D11ShaderResourceView*
-    CreateCubemapFaceSRV(
-      ID3D11Device* device,
-      ID3D11Texture2D* cubeMapTexture,
+    CreateCubemapFaceSRV(ID3D11Device* device,
+      ID3D11Texture2D* cubemapTex,
       DXGI_FORMAT format,
       unsigned int faceIndex,
-      unsigned int mipLevel = 1
-    );
+      unsigned int mipLevels = 1)
+  {
+    D3D11_SHADER_RESOURCE_VIEW_DESC d{};
+    d.Format = format;
+    d.ViewDimension = D3D11_SRV_DIMENSION_TEXTURE2DARRAY;
+    d.Texture2DArray.MostDetailedMip = 0;
+    d.Texture2DArray.MipLevels = mipLevels;       // usa 1 para vista simple
+    d.Texture2DArray.FirstArraySlice = faceIndex; // cara
+    d.Texture2DArray.ArraySize = 1;               // solo esa cara
+
+    ID3D11ShaderResourceView* srv = nullptr;
+    if (FAILED(device->CreateShaderResourceView(cubemapTex, &d, &srv)))
+      return nullptr;
+
+    return srv;
+  }
+
+
+  ID3D11Texture2D*
+    GetTexture() const noexcept {
+    return m_texture;
+  }
+
+  ID3D11Texture2D**
+    GetTextureAddress() noexcept {
+    return &m_texture;
+  }
+
 
 public:
-  ID3D11Texture2D* m_texture = nullptr;                 ///< Puntero al recurso de textura subyacente en DirectX 11.
-  ID3D11ShaderResourceView* m_TextureFromImg = nullptr; ///< Vista de recurso de sombreador para la textura cargada desde imagen.
-  std::string m_textureName;                            ///< Nombre identificador de la textura.
-
-private:
   /**
-   * @brief Función auxiliar interna para cargar y configurar los datos de una textura a partir de un archivo de imagen.
-   *
-   * @param device Referencia al dispositivo gráfico.
-   * @param textureName Ruta del archivo de imagen.
-   * @param m_texture Referencia a la textura donde se almacenarán los datos.
-   * @return HRESULT S_OK si se cargó correctamente, o un código de error.
+   * @brief Recurso base de la textura en GPU.
    */
-  HRESULT
-    InitTextureFromImage(
-      Device& device,
-      const std::string& textureName,
-      Texture2D& m_texture
-    );
+  ID3D11Texture2D* m_texture = nullptr;
+
+  /**
+   * @brief Vista de la textura como recurso de shader.
+   *
+   * Permite acceder a la textura desde Pixel Shader u otros shaders.
+   */
+  ID3D11ShaderResourceView* m_textureFromImg = nullptr;
+
+  /**
+   * @brief Nombre o ruta de la textura (si proviene de archivo).
+   */
+  std::string m_textureName;
 };
+

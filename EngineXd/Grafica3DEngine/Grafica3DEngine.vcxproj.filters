@@ -39,6 +39,9 @@
     <ClCompile Include="source\Rendering\DeviceContext.cpp">
       <Filter>Archivos de recursos</Filter>
     </ClCompile>
+    <ClCompile Include="source\Rendering\DepthStencilView.cpp">
+      <Filter>Archivos de recursos\Rendering</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\Engine\Api.h">

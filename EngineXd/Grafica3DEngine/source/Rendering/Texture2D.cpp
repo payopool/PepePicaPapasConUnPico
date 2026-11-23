@@ -99,7 +99,7 @@ void Texture2D::render(
     return;
   }
 
-  if (!m_TextureFromImg)
+  if (!m_textureFromImg)
   {
     ERROR("Texture2D", "render", "Shader resource view is not initialized.");
     return;
@@ -108,7 +108,7 @@ void Texture2D::render(
   deviceContext.getDeviceContext()->PSSetShaderResources(
     StartSlot,
     NumViews,
-    &m_TextureFromImg
+    &m_textureFromImg
   );
 }
 
@@ -126,9 +126,9 @@ Texture2D::destroy()
     SAFE_RELEASE(m_texture);
   }
 
-  if (m_TextureFromImg != nullptr)
+  if (m_textureFromImg != nullptr)
   {
-    SAFE_RELEASE(m_TextureFromImg);
+    SAFE_RELEASE(m_textureFromImg);
   }
 
   m_textureName.clear();

@@ -4,10 +4,12 @@
  */
 
 #include <Engine/Engine.h>
+#include <Engine/MeshComponent.h>
 #include <Rendering/Device.h>
 #include <Rendering/DeviceContext.h>
 #include <Rendering/Texture2D.h>
-#include <Engine/Prerequisitos.h>
+#include <Rendering/Buffer.h>
+
 
  /**
   * @struct Engine::Implementation
