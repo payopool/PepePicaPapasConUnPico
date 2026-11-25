@@ -258,6 +258,13 @@ public:
       int baseVertexLocation = 0
     ) noexcept;
 
+  void
+    PSSetShaderResources(
+      unsigned int startSlot,
+      unsigned int numViews,
+      ID3D11ShaderResourceView* const* ppShaderResourceViews
+    ) noexcept;
+
 private:
   ID3D11DeviceContext* m_deviceContext = nullptr; ///< Puntero al contexto del dispositivo DirectX 11 subyacente.
 };

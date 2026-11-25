@@ -42,6 +42,12 @@
     <ClCompile Include="source\Rendering\DepthStencilView.cpp">
       <Filter>Archivos de recursos\Rendering</Filter>
     </ClCompile>
+    <ClCompile Include="source\Rendering\RenderTargetView.cpp">
+      <Filter>Archivos de recursos\Rendering</Filter>
+    </ClCompile>
+    <ClCompile Include="source\Rendering\ResterizerState.cpp">
+      <Filter>Archivos de recursos\Rendering</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\Engine\Api.h">
