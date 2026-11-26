@@ -23,6 +23,7 @@
  /**
   * @brief Macro para liberar de forma segura una interfaz de DirectX comprobando que no sea nula.
   */
+#ifndef SAFE_RELEASE
 #define SAFE_RELEASE(x) \
 {                       \
   if (x != nullptr)     \
@@ -31,6 +32,7 @@
     x = nullptr;        \
   }                     \
 }
+#endif
 
   /**
    * @brief Macro para registrar mensajes de estado en la salida de depuración de Windows.
@@ -46,6 +48,7 @@
    /**
     * @brief Macro para registrar mensajes de error detallados con manejo de excepciones en la salida de depuración.
     */
+#ifndef ERROR
 #define ERROR(classObj, method, errorMSG)                     \
 {                                                             \
     try                                                       \
@@ -60,6 +63,7 @@
         OutputDebugStringW(L"Failed to log error message.\n");\
     }                                                         \
 }
+#endif
 
     // ============================================================
     // ESTRUCTURAS BÁSICAS DE GEOMETRÍA
