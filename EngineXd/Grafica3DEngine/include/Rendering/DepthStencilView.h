@@ -1,3 +1,10 @@
+
+/**
+ * @file DepthStencilView.h
+ * @brief Declaración de la clase DepthStencilView para administrar
+ * la vista del buffer de profundidad y stencil en DirectX 11.
+ */
+
 #pragma once
 #include "Engine/Prerequisitos.h"
 
@@ -5,31 +12,60 @@ class Device;
 class DeviceContext;
 class Texture2D;
 
+/**
+ * @class DepthStencilView
+ * @brief Administra la vista de profundidad y stencil utilizada
+ * en el pipeline de renderizado de DirectX 11.
+ *
+ * Permite inicializar, actualizar, utilizar y liberar la vista
+ * asociada a un buffer de profundidad.
+ */
 class
   DepthStencilView {
 public:
+  /**
+   * @brief Constructor por defecto.
+   *
+   * Inicializa el objeto sin crear recursos de DirectX.
+   */
   DepthStencilView() = default;
+
+  /**
+   * @brief Destructor por defecto.
+   *
+   * No libera automáticamente los recursos de DirectX.
+   * Para liberar los recursos se utiliza destroy().
+   */
   ~DepthStencilView() = default;
 
   /**
-   * @brief Initializes the DepthStencilView with a device, depth stencil buffer texture, and format.
+   * @brief Inicializa la vista de profundidad y stencil.
    *
-   * @param device The Direct3D device used for rendering.
-   * @param depthStencil The depth stencil buffer texture to be used for depth testing.
-   * @param Format The format of the depth stencil view.
-   * @return HRESULT indicating success or failure.
+   * Crea una DepthStencilView utilizando el dispositivo,
+   * la textura del buffer de profundidad y el formato especificado.
+   *
+   * @param device Dispositivo de DirectX 11 utilizado para crear el recurso.
+   * @param depthStencil Textura que contiene el buffer de profundidad.
+   * @param Format Formato utilizado para la vista de profundidad y stencil.
+   *
+   * @return HRESULT Resultado de la operación.
    */
   HRESULT
     init(Device& device, Texture2D& depthStencil, DXGI_FORMAT Format);
 
   /**
-   * @brief Initializes the DepthStencilView with a device, depth stencil buffer texture, view dimension, and format.
+   * @brief Inicializa la vista de profundidad y stencil
+   * especificando su dimensión.
    *
-   * @param device The Direct3D device used for rendering.
-   * @param depthStencil The depth stencil buffer texture to be used for depth testing.
-   * @param Format The format of the depth stencil view.
-   * @param ViewDimension The view dimension of the depth stencil view.
-   * @return HRESULT indicating success or failure.
+   * Permite definir la dimensión de la vista que se utilizará
+   * al crear el recurso.
+   *
+   * @param device Dispositivo de DirectX 11 utilizado para crear el recurso.
+   * @param depthStencil Textura que contiene el buffer de profundidad.
+   * @param Format Formato utilizado para la vista de profundidad y stencil.
+   * @param ViewDimension Dimensión de la vista de profundidad y stencil.
+   *
+   * @return HRESULT Resultado de la operación.
    */
   HRESULT
     init(Device& device,
@@ -38,38 +74,60 @@ public:
       D3D11_DSV_DIMENSION ViewDimension);
 
   /**
-   * @brief Updates the depth stencil view. This function can be used to perform any necessary updates before rendering.
+   * @brief Actualiza la vista de profundidad y stencil.
+   *
+   * Se utiliza para realizar las operaciones de actualización
+   * necesarias antes del renderizado.
    */
   void
     update();
 
   /**
-   * @brief Renders the scene using the specified device context.
+   * @brief Utiliza la vista de profundidad y stencil
+   * en el contexto gráfico.
    *
-   * @param deviceContext The device context used for rendering.
+   * @param deviceContext Contexto de DirectX 11 utilizado para renderizar.
    */
   void
     render(DeviceContext& deviceContext);
 
   /**
-   * @brief Destroys the depth stencil view and releases associated resources.
+   * @brief Libera la vista de profundidad y stencil.
+   *
+   * Destruye el recurso asociado y libera la interfaz de DirectX.
    */
   void
     destroy();
 
   /**
-   * @brief Retrieves the underlying ID3D11DepthStencilView pointer.
+   * @brief Obtiene el puntero a la interfaz de la vista de profundidad.
    *
-   * @return Pointer to the ID3D11DepthStencilView interface.
+   * @return Puntero a la interfaz ID3D11DepthStencilView.
    */
-  ID3D11DepthStencilView* getDepthStencilView() const { return m_DepthStencilView; }
+  ID3D11DepthStencilView* getDepthStencilView() const
+  {
+    return m_DepthStencilView;
+  }
 
   /**
-   * @brief Retrieves the address of the underlying ID3D11DepthStencilView pointer.
+   * @brief Obtiene la dirección del puntero de la vista de profundidad.
    *
-   * @return Pointer to the ID3D11DepthStencilView pointer.
+   * Permite acceder a la dirección del puntero para operaciones
+   * que requieren modificar o asignar el recurso.
+   *
+   * @return Dirección del puntero ID3D11DepthStencilView.
    */
-  ID3D11DepthStencilView** getAddressOfDepthStencilView() { return &m_DepthStencilView; }
+  ID3D11DepthStencilView** getAddressOfDepthStencilView()
+  {
+    return &m_DepthStencilView;
+  }
+
 private:
-  ID3D11DepthStencilView* m_DepthStencilView = nullptr; ///> Pointer to the Direct3D depth stencil view interface.
+  /**
+   * @brief Puntero a la interfaz de la vista de profundidad y stencil.
+   *
+   * Almacena el recurso de DirectX 11 utilizado para gestionar
+   * el buffer de profundidad durante el renderizado.
+   */
+  ID3D11DepthStencilView* m_DepthStencilView = nullptr;
 };

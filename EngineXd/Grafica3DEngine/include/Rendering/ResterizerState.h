@@ -1,4 +1,10 @@
 
+/**
+ * @file RasterizerState.h
+ * @brief Declaración de la clase RasterizerState para administrar
+ * el estado de rasterización de DirectX 11.
+ */
+
 #pragma once
 
 #include "Engine/Prerequisitos.h"
@@ -8,41 +14,54 @@ class Device;
 
 /**
  * @class RasterizerState
- * @brief Manages the Direct3D rasterizer state.
+ * @brief Administra el estado de rasterización de DirectX 11.
  *
- * Controls how polygons are rendered, including fill mode,
- * face culling, and depth clipping.
+ * Controla la forma en que se renderizan los polígonos,
+ * incluyendo el modo de relleno, la eliminación de caras
+ * y el recorte de profundidad.
  */
 class RasterizerState {
 public:
 
 	/**
-	 * @brief Default constructor.
+	 * @brief Constructor por defecto.
+	 *
+	 * Inicializa el objeto sin crear recursos de DirectX.
 	 */
 	RasterizerState() = default;
 
 	/**
-	 * @brief Default destructor.
+	 * @brief Destructor por defecto.
+	 *
+	 * No libera automáticamente los recursos de DirectX.
+	 * Para liberar el recurso se utiliza destroy().
 	 */
 	~RasterizerState() = default;
 
 	/**
-	 * @brief Initializes the rasterizer state with default settings.
+	 * @brief Inicializa el estado de rasterización
+	 * con la configuración predeterminada.
 	 *
-	 * @param device Reference to the graphics device.
-	 * @return HRESULT indicating whether initialization succeeded.
+	 * @param device Referencia al dispositivo gráfico de DirectX 11.
+	 * @return HRESULT Resultado de la operación.
 	 */
 	HRESULT init(Device& device);
 
 	/**
-	 * @brief Initializes the rasterizer state with custom settings.
+	 * @brief Inicializa el estado de rasterización
+	 * utilizando una configuración personalizada.
 	 *
-	 * @param device Reference to the graphics device.
-	 * @param fill Polygon fill mode.
-	 * @param cull Face culling mode.
-	 * @param frontCCW Defines whether front faces are counter-clockwise.
-	 * @param depthClip Enables or disables depth clipping.
-	 * @return HRESULT indicating whether initialization succeeded.
+	 * Permite definir el modo de relleno, el descarte de caras,
+	 * la orientación de las caras frontales y el recorte de profundidad.
+	 *
+	 * @param device Referencia al dispositivo gráfico de DirectX 11.
+	 * @param fill Modo de relleno de los polígonos.
+	 * @param cull Modo de descarte de caras.
+	 * @param frontCCW Indica si las caras frontales
+	 * se consideran en sentido contrario a las agujas del reloj.
+	 * @param depthClip Activa o desactiva el recorte de profundidad.
+	 *
+	 * @return HRESULT Resultado de la operación.
 	 */
 	HRESULT init(
 		Device& device,
@@ -52,26 +71,32 @@ public:
 		bool depthClip);
 
 	/**
-	 * @brief Updates the rasterizer state.
+	 * @brief Actualiza el estado de rasterización.
+	 *
+	 * Se utiliza para realizar las operaciones de actualización
+	 * necesarias antes de aplicar el estado al renderizado.
 	 */
 	void update();
 
 	/**
-	 * @brief Applies the rasterizer state to the device context.
+	 * @brief Aplica el estado de rasterización al contexto gráfico.
 	 *
-	 * @param deviceContext Reference to the device context.
+	 * @param deviceContext Referencia al contexto gráfico de DirectX 11.
 	 */
 	void render(DeviceContext& deviceContext);
 
 	/**
-	 * @brief Releases the rasterizer state resource.
+	 * @brief Libera el recurso del estado de rasterización.
+	 *
+	 * Destruye la interfaz asociada al estado de rasterización
+	 * y libera los recursos utilizados.
 	 */
 	void destroy();
 
 	/**
-	 * @brief Retrieves the rasterizer state.
+	 * @brief Obtiene el puntero al estado de rasterización.
 	 *
-	 * @return Pointer to the rasterizer state.
+	 * @return Puntero a la interfaz ID3D11RasterizerState.
 	 */
 	ID3D11RasterizerState* getRasterizerState() const {
 		return m_rasterizerState;
@@ -80,7 +105,10 @@ public:
 private:
 
 	/**
-	 * @brief Direct3D rasterizer state resource.
+	 * @brief Puntero al recurso del estado de rasterización.
+	 *
+	 * Almacena la interfaz de DirectX 11 que controla
+	 * la configuración de rasterización.
 	 */
 	ID3D11RasterizerState* m_rasterizerState = nullptr;
 };

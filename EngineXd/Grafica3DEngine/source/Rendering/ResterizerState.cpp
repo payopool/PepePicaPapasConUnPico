@@ -4,13 +4,13 @@
 #include "Rendering/DeviceContext.h"
 
 /**
- * @brief Initializes the rasterizer state with default configuration.
+ * @brief Inicializa el estado de rasterización con una configuración predeterminada.
  *
- * Configures solid polygon rendering, back-face culling,
- * and depth clipping.
+ * Configura el renderizado de polígonos sólidos, la eliminación de caras
+ * traseras y la limitación de profundidad.
  *
- * @param device Reference to the graphics device.
- * @return HRESULT indicating whether initialization succeeded.
+ * @param device Referencia al dispositivo gráfico.
+ * @return HRESULT que indica si la inicialización se realizó correctamente.
  */
 HRESULT RasterizerState::init(Device& device) {
 	D3D11_RASTERIZER_DESC rasterizerDesc = {};
@@ -41,17 +41,17 @@ HRESULT RasterizerState::init(Device& device) {
 }
 
 /**
- * @brief Initializes the rasterizer state using custom settings.
+ * @brief Inicializa el estado de rasterización con una configuración personalizada.
  *
- * Allows the user to specify the fill mode, culling mode,
- * front-face orientation, and depth clipping.
+ * Permite especificar el modo de relleno, el tipo de eliminación de caras,
+ * la orientación de las caras frontales y la limitación de profundidad.
  *
- * @param device Reference to the graphics device.
- * @param fill Polygon fill mode.
- * @param cull Face culling mode.
- * @param frontCCW Defines whether front faces are counter-clockwise.
- * @param depthClip Enables or disables depth clipping.
- * @return HRESULT indicating whether initialization succeeded.
+ * @param device Referencia al dispositivo gráfico.
+ * @param fill Modo de relleno de los polígonos.
+ * @param cull Modo de eliminación de caras.
+ * @param frontCCW Indica si las caras frontales tienen orientación antihoraria.
+ * @param depthClip Activa o desactiva la limitación de profundidad.
+ * @return HRESULT que indica si la inicialización se realizó correctamente.
  */
 HRESULT RasterizerState::init(
 	Device& device,
@@ -82,16 +82,19 @@ HRESULT RasterizerState::init(
 }
 
 /**
- * @brief Updates the rasterizer state.
+ * @brief Actualiza el estado de rasterización.
  *
- * Currently, this function does not perform any operations.
+ * Actualmente, esta función no realiza ninguna operación.
  */
 void RasterizerState::update() {}
 
 /**
- * @brief Applies the rasterizer state to the device context.
+ * @brief Aplica el estado de rasterización al contexto del dispositivo.
  *
- * @param deviceContext Reference to the device context.
+ * Comprueba que el estado de rasterización esté inicializado antes
+ * de aplicarlo al contexto gráfico.
+ *
+ * @param deviceContext Referencia al contexto del dispositivo.
  */
 void RasterizerState::render(DeviceContext& deviceContext) {
 
@@ -105,7 +108,10 @@ void RasterizerState::render(DeviceContext& deviceContext) {
 }
 
 /**
- * @brief Releases the rasterizer state resource.
+ * @brief Libera el recurso del estado de rasterización.
+ *
+ * Utiliza SAFE_RELEASE para liberar la memoria y establecer
+ * el puntero del recurso en nullptr.
  */
 void RasterizerState::destroy() {
 	SAFE_RELEASE(m_rasterizerState);

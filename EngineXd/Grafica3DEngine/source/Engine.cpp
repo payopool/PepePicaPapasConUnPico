@@ -1,3 +1,4 @@
+
 #include <Engine/Engine.h>
 #include <Engine/MeshComponent.h>
 #include <Engine/Prerequisitos.h>
@@ -10,43 +11,96 @@
 #include <Rendering/DepthStencilView.h>
 #include <Rendering/ResterizerState.h>
 
+/**
+ * @struct Engine::Implementation
+ * @brief Contiene los recursos y la implementación interna del motor gráfico.
+ *
+ * Almacena los objetos necesarios para inicializar Direct3D 11,
+ * crear la geometría, configurar los shaders y renderizar la escena.
+ */
 struct Engine::Implementation {
 
+  /**
+   * @struct TransformBuffer
+   * @brief Almacena la matriz de transformación del objeto.
+   *
+   * Se utiliza como Constant Buffer para enviar la matriz
+   * World View Projection al Vertex Shader.
+   */
   struct alignas(16) TransformBuffer {
     DirectX::XMFLOAT4X4 worldViewProjection;
   };
 
+  /** @brief Identificador de la ventana donde se renderiza la escena. */
   HWND windowHandle = nullptr;
 
+  /** @brief Ancho de la ventana de renderizado. */
   std::uint32_t width = 0;
+
+  /** @brief Alto de la ventana de renderizado. */
   std::uint32_t height = 0;
 
+  /** @brief Dispositivo principal de Direct3D. */
   Device device;
+
+  /** @brief Contexto utilizado para ejecutar operaciones gráficas. */
   DeviceContext deviceContext;
 
+  /** @brief Swap Chain encargado de presentar los fotogramas en pantalla. */
   IDXGISwapChain* swapChain = nullptr;
 
+  /** @brief Vista del buffer donde se dibuja la escena. */
   RenderTargetView renderTargetView;
+
+  /** @brief Textura que almacena el Back Buffer del Swap Chain. */
   Texture2D backBuffer;
 
+  /** @brief Textura utilizada para almacenar la información de profundidad. */
   Texture2D depthStencilBuffer;
+
+  /** @brief Vista utilizada para acceder al Depth Stencil Buffer. */
   DepthStencilView depthStencilView;
 
+  /** @brief Buffer que almacena los vértices de la geometría. */
   Buffer vertexBuffer;
+
+  /** @brief Buffer que almacena los índices de la geometría. */
   Buffer indexBuffer;
 
+  /** @brief Buffer constante utilizado para enviar las transformaciones al shader. */
   ID3D11Buffer* transformBuffer = nullptr;
 
+  /** @brief Estado de rasterización utilizado durante el renderizado. */
   RasterizerState rasterizerState;
 
+  /** @brief Tiempo inicial utilizado para calcular la animación. */
   std::chrono::steady_clock::time_point startTime{};
 
+  /** @brief Componente que almacena los datos de la malla. */
   MeshComponent mesh;
 
+  /** @brief Puntero al Vertex Shader. */
   ID3D11VertexShader* vertexShader = nullptr;
+
+  /** @brief Puntero al Pixel Shader. */
   ID3D11PixelShader* pixelShader = nullptr;
+
+  /** @brief Define la estructura de entrada de los vértices. */
   ID3D11InputLayout* inputLayout = nullptr;
 
+  /**
+   * @brief Compila un archivo de shader.
+   *
+   * Utiliza Direct3D para compilar el código HLSL y generar
+   * un bloque de código que posteriormente puede utilizarse
+   * para crear un shader.
+   *
+   * @param filename Ruta del archivo HLSL.
+   * @param entryPoint Nombre de la función principal del shader.
+   * @param shaderModel Modelo de shader que se utilizará.
+   * @param shaderBlob Dirección donde se almacena el resultado de la compilación.
+   * @return true si la compilación fue exitosa; false si ocurrió un error.
+   */
   static bool CompileShader(
     const wchar_t* filename,
     const char* entryPoint,
@@ -101,6 +155,10 @@ struct Engine::Implementation {
 
   /**
    * @brief Libera los recursos de Direct3D y reinicia el estado del motor.
+   *
+   * Libera los buffers, shaders, vistas, texturas, dispositivos y demás
+   * recursos utilizados durante la ejecución del motor.
+   * También restablece los valores de la ventana y de la malla.
    */
   void ReleaseResources() noexcept {
 
@@ -139,9 +197,20 @@ struct Engine::Implementation {
   }
 };
 
+/**
+ * @brief Constructor del motor gráfico.
+ *
+ * Reserva memoria para la implementación interna utilizando
+ * una asignación que no lanza excepciones.
+ */
 Engine::Engine() noexcept
   : m_implementation(new (std::nothrow) Implementation{}) {}
 
+/**
+ * @brief Destructor del motor gráfico.
+ *
+ * Apaga el motor, libera sus recursos y elimina la implementación interna.
+ */
 Engine::~Engine() noexcept {
 
   Shutdown();
@@ -150,6 +219,21 @@ Engine::~Engine() noexcept {
   m_implementation = nullptr;
 }
 
+/**
+ * @brief Inicializa el motor gráfico.
+ *
+ * Configura Direct3D 11, crea el Swap Chain, los buffers de profundidad,
+ * las vistas de renderizado, los shaders, la geometría y los estados
+ * necesarios para dibujar la escena.
+ *
+ * Si falla la creación del dispositivo mediante hardware, intenta
+ * utilizar WARP como alternativa.
+ *
+ * @param nativeWindow Identificador de la ventana donde se mostrará la escena.
+ * @param width Ancho de la ventana.
+ * @param height Alto de la ventana.
+ * @return true si la inicialización se completó correctamente; false en caso contrario.
+ */
 bool Engine::Initialize(
   void* nativeWindow,
   std::uint32_t width,
@@ -611,8 +695,9 @@ bool Engine::Initialize(
 /**
  * @brief Renderiza el fotograma actual.
  *
- * Limpia el Render Target y el Depth Stencil, configura las matrices
- * de transformación y dibuja la geometría mediante sus índices.
+ * Limpia el Render Target y el Depth Stencil, calcula las matrices
+ * de transformación, configura los buffers y shaders, dibuja la
+ * geometría y presenta el resultado en pantalla.
  */
 void Engine::Render() noexcept {
 
@@ -775,8 +860,19 @@ void Engine::Render() noexcept {
   engine.swapChain->Present(1, 0);
 }
 
+/**
+ * @brief Actualiza la lógica del motor.
+ *
+ * Actualmente, esta función no realiza ninguna operación.
+ */
 void Engine::Update() noexcept {}
 
+/**
+ * @brief Apaga el motor gráfico.
+ *
+ * Comprueba que exista una implementación interna y libera
+ * los recursos utilizados por el motor.
+ */
 void Engine::Shutdown() noexcept {
 
   if (m_implementation) {
