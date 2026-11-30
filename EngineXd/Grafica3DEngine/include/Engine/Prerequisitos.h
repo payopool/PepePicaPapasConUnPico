@@ -1,6 +1,8 @@
+
 /**
  * @file Prerequisitos.h
- * @brief Archivo de inclusión centralizado, definición de estructuras base, macros de depuración y tipos enumerados del motor.
+ * @brief Archivo de inclusión centralizado, definición de estructuras base,
+ * macros de depuración, tipos enumerados y funciones del motor.
  */
 
 #pragma once
@@ -21,7 +23,12 @@
  // ============================================================
 
  /**
-  * @brief Macro para liberar de forma segura una interfaz de DirectX comprobando que no sea nula.
+  * @brief Macro para liberar de forma segura una interfaz de DirectX.
+  *
+  * Comprueba que el puntero no sea nulo, libera el recurso mediante
+  * Release() y asigna nullptr al puntero.
+  *
+  * @param x Puntero al recurso de DirectX que se va a liberar.
   */
 #ifndef SAFE_RELEASE
 #define SAFE_RELEASE(x) \
@@ -35,7 +42,15 @@
 #endif
 
   /**
-   * @brief Macro para registrar mensajes de estado en la salida de depuración de Windows.
+   * @brief Macro para registrar mensajes de estado en la salida
+   * de depuración de Windows.
+   *
+   * Genera un mensaje indicando la clase, el método y el estado
+   * de creación del recurso.
+   *
+   * @param classObj Nombre de la clase que genera el mensaje.
+   * @param method Nombre del método que genera el mensaje.
+   * @param state Estado o descripción del recurso.
    */
 #define MESSAGE(classObj, method, state)                      \
 {                                                             \
@@ -46,7 +61,15 @@
 }
 
    /**
-    * @brief Macro para registrar mensajes de error detallados con manejo de excepciones en la salida de depuración.
+    * @brief Macro para registrar mensajes de error en la salida
+    * de depuración de Windows.
+    *
+    * Utiliza un bloque try/catch para evitar que una excepción
+    * durante la generación del mensaje impida su registro.
+    *
+    * @param classObj Nombre de la clase donde ocurrió el error.
+    * @param method Nombre del método donde ocurrió el error.
+    * @param errorMSG Descripción del error que se desea registrar.
     */
 #ifndef ERROR
 #define ERROR(classObj, method, errorMSG)                     \
@@ -71,11 +94,15 @@
 
     /**
      * @struct Vertex
-     * @brief Define la estructura básica de un vértice con posición espacial y color asociadas.
+     * @brief Define la estructura básica de un vértice con posición
+     * espacial y color asociados.
+     *
+     * Almacena las coordenadas del vértice y sus componentes de color
+     * RGBA, utilizadas para representar geometría en el motor gráfico.
      */
 struct Vertex
 {
-  float position[3]; ///< Coordenadas espaciales (X, Y, Z).
+  float position[3]; ///< Coordenadas espaciales del vértice (X, Y, Z).
   float color[4];    ///< Componentes de color RGBA (R, G, B, A).
 };
 
@@ -85,7 +112,10 @@ struct Vertex
 
 /**
  * @enum ExtensionType
- * @brief Define los tipos de extensiones e formatos de imagen soportados para la carga de texturas.
+ * @brief Define los tipos de extensiones de imagen utilizados
+ * para la carga de texturas.
+ *
+ * Permite identificar el formato de archivo que se desea cargar.
  */
 enum ExtensionType
 {
@@ -96,15 +126,33 @@ enum ExtensionType
   TGA = 4  ///< Formato Truevision TGA.
 };
 
+/**
+ * @enum ShaderType
+ * @brief Identifica el tipo de shader que se desea utilizar
+ * o configurar dentro del pipeline gráfico.
+ */
+enum ShaderType
+{
+  VERTEX, ///< Identifica al Vertex Shader.
+  PIXEL   ///< Identifica al Pixel Shader.
+};
+
 // ============================================================
 // FUNCIONES UTILITARIAS TEMPLADAS
 // ============================================================
 
 /**
- * @brief Función plantilla para liberar de manera segura un objeto de DirectX mediante referencia a puntero.
+ * @brief Función plantilla para liberar de manera segura
+ * un objeto de DirectX mediante referencia a puntero.
  *
- * @tparam T Tipo de la interfaz de DirectX.
+ * Comprueba que el objeto exista, libera sus recursos y
+ * establece el puntero en nullptr.
+ *
+ * @tparam T Tipo de interfaz u objeto que se va a liberar.
  * @param object Referencia al puntero del objeto que se va a liberar.
+ *
+ * @note La función utiliza Release(), por lo que está destinada
+ * a objetos que implementen este método de liberación.
  */
 template<typename T>
 void
@@ -123,15 +171,28 @@ SafeRelease(
 // INTERFAZ C EXPORTADA (DLL)
 // ============================================================
 
+/**
+ * @brief Agrupa las funciones exportadas del motor gráfico
+ * mediante una interfaz compatible con C.
+ *
+ * Permite que otras aplicaciones interactúen con el motor
+ * mediante funciones de inicialización, actualización,
+ * renderizado y cierre.
+ */
 extern "C"
 {
   /**
    * @brief Inicializa el motor gráfico a través de la interfaz externa en C.
    *
+   * Recibe la ventana nativa y sus dimensiones para preparar
+   * los recursos necesarios para el renderizado.
+   *
    * @param hwnd Identificador de la ventana nativa.
    * @param width Ancho de la ventana de renderizado.
    * @param height Alto de la ventana de renderizado.
-   * @return true si la inicialización fue exitosa, de lo contrario false.
+   *
+   * @return true si la inicialización fue exitosa,
+   * de lo contrario false.
    */
   ENGINE_API bool
     Engine_Initialize(
@@ -141,19 +202,28 @@ extern "C"
     ) noexcept;
 
   /**
-   * @brief Actualiza la lógica interna del motor en cada fotograma.
+   * @brief Actualiza la lógica interna del motor gráfico.
+   *
+   * Se utiliza para ejecutar las operaciones de actualización
+   * correspondientes a cada fotograma.
    */
   ENGINE_API void
     Engine_Update() noexcept;
 
   /**
    * @brief Ejecuta el proceso de renderizado de la escena gráfica.
+   *
+   * Se encarga de realizar las operaciones de dibujo
+   * correspondientes al fotograma actual.
    */
   ENGINE_API void
     Engine_Render() noexcept;
 
   /**
-   * @brief Apaga el motor y libera todos los recursos globales asignados.
+   * @brief Apaga el motor gráfico y libera los recursos asignados.
+   *
+   * Permite finalizar el funcionamiento del motor y limpiar
+   * los recursos utilizados durante su ejecución.
    */
   ENGINE_API void
     Engine_Shutdown() noexcept;
